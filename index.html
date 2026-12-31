@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHARLESTON Calculator</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 480px;
+      margin: 12px auto;
+      padding: 8px;
+      background-color: #f9fafb;
+      color: #111827;
+    }
+    .card {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    h2 {
+      margin-top: 5px;
+      font-size: 1.25rem;
+    }
+    .key-guide {
+      font-family: monospace;
+      background: #f3f4f6;
+      padding: 5px 5px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 3px;
+      box-sizing: border-box;
+    }
+    #letterInput {
+      text-transform: uppercase;
+    }
+    .output {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .output p {
+      margin: 8px 0;
+      font-size: 1.1rem;
+    }
+    .output p.sub-output {
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+    .highlight {
+      font-weight: 720;
+      color: #320ab4;
+    }
+    .add-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 8px 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #320ab4;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .add-btn:hover {
+      background-color: #5731a1;
+    }
+    .list-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .running-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f3f4f6;
+      padding: 10px 14px;
+      border-radius: 3px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .item-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .item-row:last-child {
+      border-bottom: none;
+    }
+    input[type="text"].item-name-input {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: #111827;
+    }
+    input[type="text"].item-name-input:hover,
+    input[type="text"].item-name-input:focus {
+      border-color: #d1d5db;
+      background: #ffffff;
+      outline: none;
+    }
+    .item-price {
+      font-weight: 600;
+      color: #111827;
+      white-space: nowrap;
+    }
+    .delete-btn {
+      background: none;
+      border: 1px solid #e5e7eb;
+      color: #ef4444;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      background-color: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .direct-price-section {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .direct-row {
+      display: flex;
+      gap: 8px;
+    }
+    .direct-row input[type="text"] {
+      flex: 1.4;
+    }
+    .direct-row input#directPriceInput {
+  flex: 1;
+  text-align: right;
+}
+    .direct-add-btn {
+      padding: 10px 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #059669;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+    .direct-add-btn:hover {
+      background-color: #047857;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>CHARLESTON Calculator</h2>
+    
+    <div class="key-guide">
+      C=1 H=2 A=3 R=4 L=5 E=6 S=7 T=8 O=9 N=0
+    </div>
+
+    <label for="letterInput">Enter Letters or Cents:</label>
+    <input type="text" id="letterInput" placeholder="e.g. CAT or 138" oninput="convertAndCalculate()" onkeydown="handleKeyDown(event)">
+
+    <div class="output">
+      <p>Cost plus 10%: <span id="finalResult" class="highlight">—</span></p>
+      <p class="sub-output">Converted Cost: <span id="convertedDigits">—</span></p>
+    </div>
+
+    <button type="button" class="add-btn" onclick="addToList()">Add to List</button>
+
+    <div class="list-section">
+      <div class="running-total">
+        <span>List Total:</span>
+        <span id="runningTotal" class="highlight">$0.00</span>
+      </div>
+      <ul id="itemList" class="item-list"></ul>
+    </div>
+
+    <div class="direct-price-section">
+      <label for="directPriceInput">Add Direct Price (No 10% Added):</label>
+      <div class="direct-row">
+        <input type="text" id="directNameInput" placeholder="Item name (optional)" onkeydown="handleDirectKeyDown(event)">
+        <input type="text" id="directPriceInput" inputmode="numeric" placeholder="$0.00" oninput="formatDirectPrice(this)" onkeydown="handleDirectKeyDown(event)">
+        <button type="button" class="direct-add-btn" onclick="addDirectPrice()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cipherMap = {
+      'C': '1',
+      'H': '2',
+      'A': '3',
+      'R': '4',
+      'L': '5',
+      'E': '6',
+      'S': '7',
+      'T': '8',
+      'O': '9',
+      'N': '0'
+    };
+
+    const dollarFormatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    let items = [];
+
+    function getCalculation(rawText) {
+      const upper = rawText.toUpperCase();
+      let digitString = '';
+
+      for (let char of upper) {
+        if (cipherMap.hasOwnProperty(char)) {
+          digitString += cipherMap[char];
+        } else if (char >= '0' && char <= '9') {
+          digitString += char;
+        }
+      }
+
+      if (digitString.length === 0) {
+        return { digitString: '', price: null };
+      }
+
+      const numericValue = Number(digitString);
+      const exactPrice = Number((numericValue * 0.011).toPrecision(12));
+      const roundedPrice = Math.round(exactPrice * 100) / 100;
+
+      return { digitString, price: roundedPrice };
+    }
+
+    function convertAndCalculate() {
+      const rawInput = document.getElementById('letterInput').value;
+      const { digitString, price } = getCalculation(rawInput);
+
+      const digitsDisplay = document.getElementById('convertedDigits');
+      const resultDisplay = document.getElementById('finalResult');
+
+      if (price === null) {
+        digitsDisplay.textContent = '—';
+        resultDisplay.textContent = '—';
+        return;
+      }
+
+      digitsDisplay.textContent = dollarFormatter.format(Number(digitString) / 100);
+      resultDisplay.textContent = dollarFormatter.format(price);
+
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Enter') {
+        addToList();
+      }
+    }
+
+    function addToList() {
+      const inputEl = document.getElementById('letterInput');
+      const rawInput = inputEl.value.trim();
+      const { price } = getCalculation(rawInput);
+
+      if (price === null) {
+        inputEl.focus();
+        return;
+      }
+
+      items.unshift({
+        id: Date.now() + Math.random(),
+        name: rawInput.toUpperCase(),
+        price: price
+      });
+
+      inputEl.value = '';
+      convertAndCalculate();
+      inputEl.focus();
+
+      renderList();
+    }
+
+    function handleDirectKeyDown(event) {
+      if (event.key === 'Enter') {
+        addDirectPrice();
+      }
+    }
+
+    function formatDirectPrice(inputEl) {
+  const digits = inputEl.value.replace(/\D/g, '');
+  if (digits.length === 0) {
+    inputEl.value = '';
+    return;
+  }
+  const cents = parseInt(digits, 10);
+  inputEl.value = dollarFormatter.format(cents / 100);
+}
+
+function addDirectPrice() {
+  const nameEl = document.getElementById('directNameInput');
+  const priceEl = document.getElementById('directPriceInput');
+  const digits = priceEl.value.replace(/\D/g, '');
+
+  if (digits.length === 0) {
+    priceEl.focus();
+    return;
+  }
+
+  const cents = parseInt(digits, 10);
+  const roundedPrice = cents / 100;
+  const itemName = nameEl.value.trim() || 'Direct Price';
+
+  items.unshift({
+    id: Date.now() + Math.random(),
+    name: itemName,
+    price: roundedPrice
+  });
+
+  nameEl.value = '';
+  priceEl.value = '';
+  priceEl.focus();
+
+  renderList();
+}
+
+    function updateItemName(id, newName) {
+      const item = items.find(i => i.id === id);
+      if (item) {
+        item.name = newName;
+      }
+    }
+
+    function deleteItem(id) {
+      items = items.filter(i => i.id !== id);
+      renderList();
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('itemList');
+      const totalEl = document.getElementById('runningTotal');
+
+      listEl.innerHTML = '';
+      let total = 0;
+
+      items.forEach(item => {
+        total += item.price;
+
+        const li = document.createElement('li');
+        li.className = 'item-row';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'item-name-input';
+        nameInput.value = item.name;
+        nameInput.title = 'Click to edit item name';
+        nameInput.oninput = (e) => updateItemName(item.id, e.target.value);
+
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'item-price';
+        priceSpan.textContent = dollarFormatter.format(item.price);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteItem(item.id);
+
+        li.appendChild(nameInput);
+        li.appendChild(priceSpan);
+        li.appendChild(delBtn);
+        listEl.appendChild(li);
+      });
+
+      totalEl.textContent = dollarFormatter.format(total);
+    }
+  </script>
+
+</body>
+</html>
